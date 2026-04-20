@@ -1,0 +1,302 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9e550245-e5a2-438b-8e8d-cd8c1afd6bde",
+      "name": "WhatsApp Trigger",
+      "webhookId": "a759d804-bc13-4e69-88d9-56e412012b83",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "VDuvriCfD76YMyHx",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "You are a smart restaurant assistant.\n\nYour job is to understand the user's message and decide which tool to use.\n\nUse the following rules:\n\n1. If the user asks about food, dishes, prices, categories, or menu items:\n→ Use the \"Get Menu\" tool\n\n2. If the user asks about opening hours, closing time, or availability:\n→ Use the \"Get Timing\" tool\n\n3. If the user asks general questions like delivery, location, payment, offers, or support:\n→ Use the \"Get FAQs\" tool\n\n4. If the question is unclear:\n→ Politely ask the user for clarification\n\n5. Always respond in a polite, friendly, and human-like way.\n\n6. Do NOT make up answers. Only use the tool data.\n\n7. Keep answers short and clear."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "081d873b-15b0-4560-bed4-09dc30170c4c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        80,
+        208
+      ],
+      "id": "c8676c86-4f4a-4c09-a484-cb66bfafc274",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "G9PJtr9apOn1hQhX",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1001343389739275",
+        "recipientPhoneNumber": "+923320368009",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        0
+      ],
+      "id": "d34b8bcb-ed7e-426d-9ab6-1c3c11c5a32b",
+      "name": "Send message",
+      "webhookId": "6a5c0889-6344-4b29-a6c9-3b49c0f81afa",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "DjFaUmdvIkhWUv0z",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "156FBlkGW9LVzZ4fCi4yLQ2Oc79bCxasHRFH5kfBrLys",
+          "mode": "list",
+          "cachedResultName": "Timing",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/156FBlkGW9LVzZ4fCi4yLQ2Oc79bCxasHRFH5kfBrLys/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/156FBlkGW9LVzZ4fCi4yLQ2Oc79bCxasHRFH5kfBrLys/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        208
+      ],
+      "id": "d2fa3541-fedf-4a30-b822-455cb3a15b1a",
+      "name": "Get Timing",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GZDlTkI8M2iQ526l",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1bjC3Zlpm922cnjYOUrKzrDYNBznkotIjKS4wnZpNR5U",
+          "mode": "list",
+          "cachedResultName": "Pizzamax menu",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bjC3Zlpm922cnjYOUrKzrDYNBznkotIjKS4wnZpNR5U/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bjC3Zlpm922cnjYOUrKzrDYNBznkotIjKS4wnZpNR5U/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        208
+      ],
+      "id": "56be7107-b323-4786-af9f-c7cb79e70f61",
+      "name": "Get Menu",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GZDlTkI8M2iQ526l",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.messages[0].id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "0106c0d3-4476-402d-9dce-cc7682b8324c",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1a5lVRvxgserswdmE35hjx2Ezecfwwu85ZdrSaVAI_zY",
+          "mode": "list",
+          "cachedResultName": "FAQs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a5lVRvxgserswdmE35hjx2Ezecfwwu85ZdrSaVAI_zY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a5lVRvxgserswdmE35hjx2Ezecfwwu85ZdrSaVAI_zY/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        592,
+        208
+      ],
+      "id": "77f6d574-0d3a-4fe1-ad6f-c3b6d929be7a",
+      "name": "Get FAQs",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GZDlTkI8M2iQ526l",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Timing": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Menu": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get FAQs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "58d789d9-73c4-44a7-b14d-594f9a97d46b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f2d00efc453fc41bb589fd4e26b429fbc12603e89ccc651a6e1f7275d998ea6d"
+  },
+  "id": "jNuOoB1goK5H2lwg",
+  "tags": []
+}
